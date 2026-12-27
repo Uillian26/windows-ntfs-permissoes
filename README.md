@@ -50,3 +50,49 @@ Na pasta-mãe `Empresa`: apenas **Ler / Listar conteúdo / Ler e executar** para
 - **Propriedade (ownership)** de pasta e como retomá-la como administrador
 - Que a permissão da **pasta-mãe** afeta o acesso às subpastas
 - `lusrmgr.msc` para gerenciar usuários e grupos locais
+
+---
+
+## Parte 2 — Permissões por grupo (evolução do lab)
+
+Na mesma noite, refiz a estrutura do zero trocando a permissão **por usuário** por permissão **por grupo** — que é como se faz em empresa de verdade: a permissão fica no grupo, e quem entra ou sai do setor só muda de grupo, sem tocar nas pastas.
+
+### O que mudou
+
+1. Grupos locais criados via `lusrmgr.msc`: **GRP Financeiro** e **GRP RH**
+2. Usuário `financeiro` adicionado ao GRP Financeiro; usuário `rh` ao GRP RH
+3. Estrutura `C:\Empresa\Financeiro` e `C:\Empresa\RH` recriada
+4. Em cada pasta de setor: herança desabilitada, **Administradores** e **Sistema** com controle total, e o **grupo do setor** com **Modificar**
+5. Na pasta-mãe `C:\Empresa`: os dois grupos apenas com **Ler e executar / Listar conteúdo / Leitura** (passagem, sem mexer)
+
+![Usuário financeiro dentro do GRP Financeiro](imagens/grp-financeiro-membro.jpg)
+
+![Usuário Rh dentro do GRP RH](imagens/grp-rh-membro.jpg)
+
+![GRP Financeiro com Modificar na pasta Financeiro](imagens/grp-financeiro-permissao.jpg)
+
+![Segurança avançada da pasta Financeiro: só Administradores, Sistema e GRP Financeiro](imagens/grp-financeiro-avancado.jpg)
+
+![Pasta-mãe Empresa: os dois grupos só com Ler e executar](imagens/empresa-grupos-leitura.jpg)
+
+### Problema encontrado e resolvido
+
+**"Não é possível salvar as alterações de permissão de Empresa. Acesso negado."** — ao tentar aplicar as permissões na pasta-mãe, o Windows barrou porque eu ainda não era o proprietário dela. Solução: *Segurança Avançada → Proprietário → Alterar* para **Administradores**, fechar e reabrir as propriedades, e só então aplicar as permissões dos grupos.
+
+![Erro ao salvar permissões da pasta Empresa](imagens/erro-salvar-empresa.jpg)
+
+### Testes (prova)
+
+- Logado como **financeiro**: acessou a própria pasta e foi **barrado** na pasta RH ✅
+- Logado como **rh**: acessou a própria pasta e foi **barrado** na pasta Financeiro ("você não tem permissão para acessar esta pasta") ✅
+
+![Financeiro barrado na pasta do outro setor](imagens/acesso-negado-grupos-rh.jpg)
+
+![RH barrado na pasta Financeiro](imagens/acesso-negado-grupos-financeiro.jpg)
+
+### O que aprendi na Parte 2
+
+- Permissão **por grupo** escala: funcionário novo entra no grupo e herda o acesso; quem sai, sai do grupo
+- Grupo vazio não serve pra nada — o acesso só vale para quem é **membro**
+- Alteração de associação a grupo só vale após **novo logon** do usuário
+- Sem ser **proprietário** da pasta, nem administrador salva permissão — posse primeiro, permissão depois
